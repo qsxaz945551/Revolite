@@ -1,0 +1,16 @@
+# Build & test intermediate artifacts
+*.o
+*.obj
+*.res
+*.pyc
+**/__pycache__/
+
+# Runtime temporary / guard / diagnostic outputs
+*.oc-guard
+RevoLite/RevoLite-status-report.txt
+RevoLite/backups/
+RevoLite/tests/out/
+RevoLite/tests/unit_tests.exe
+RevoLite/tests/gpu_d3d11_bench.exe
+RevoLite/tests/gpu_vram_bench.exe
+RevoLite/tools/ram-tuning/*.log
