@@ -5,7 +5,7 @@
 
 namespace revolite {
 
-inline constexpr int kCurrentConfigSchema = 8;
+inline constexpr int kCurrentConfigSchema = 9;
 
 // Canonical 4 profile display names used uniformly across Overview, Monitor, Editor, Tray & OSD
 const wchar_t* CanonicalProfileName(int index) noexcept;

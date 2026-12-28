@@ -36,12 +36,12 @@ int main() {
     // 2. Low-to-High Power Ordering & Empirical Silicon V/F Caps
     AppSettings cfg;
     InitDefaultSettings(cfg);
-    ASSERT_TRUE(cfg.activeProfile == 2, "Default active profile must be #2 (~182W sweet spot)");
-    ASSERT_TRUE(cfg.profiles[0].TotalPeakWatts() == 115 && cfg.profiles[0].cpuTccEnabled && cfg.profiles[0].cpuTccOffset == 15 && cfg.profiles[0].gpuMemOffsetMhz == 0, "Profile 0 = 115W 85C Mem0");
-    ASSERT_TRUE(cfg.profiles[1].cpuPl1Watts == 44 && cfg.profiles[1].cpuPl2Watts == 48 && cfg.profiles[1].TotalPeakWatts() == 148, "Profile 1 = 44/48W (148W)");
-    ASSERT_TRUE(cfg.profiles[2].cpuPl1Watts == 48 && cfg.profiles[2].cpuPl2Watts == 52 && cfg.profiles[2].TotalPeakWatts() == 182, "Profile 2 = 48/52W (182W)");
+    ASSERT_TRUE(cfg.activeProfile == 2, "Default active profile must be #2 (~184W sweet spot)");
+    ASSERT_TRUE(cfg.profiles[0].ecMode == ChassisMode::Office && cfg.profiles[0].cpuPl1Watts == 40 && cfg.profiles[0].cpuPl2Watts == 45 && cfg.profiles[0].TotalPeakWatts() == 140, "Profile 0 = 0xA0 40/45W (140W)");
+    ASSERT_TRUE(cfg.profiles[1].cpuPl1Watts == 52 && cfg.profiles[1].cpuPl2Watts == 56 && cfg.profiles[1].gpuCtgpWatts == 103 && cfg.profiles[1].gpuDbEnabled && cfg.profiles[1].gpuDbWatts == 10 && cfg.profiles[1].gpuMaxVoltMv == 900 && cfg.profiles[1].gpuCoreOffsetMhz == 60 && cfg.profiles[1].TotalPeakWatts() == 169, "Profile 1 = 52/56W + 103+10W @ 900mV (169W)");
+    ASSERT_TRUE(cfg.profiles[2].cpuPl1Watts == 50 && cfg.profiles[2].cpuPl2Watts == 54 && cfg.profiles[2].TotalPeakWatts() == 184, "Profile 2 = 50/54W (184W)");
     ASSERT_TRUE(cfg.profiles[3].cpuPl1Watts == 58 && cfg.profiles[3].cpuPl2Watts == 62 && cfg.profiles[3].TotalPeakWatts() == 192, "Profile 3 = 58/62W (192W)");
-    std::printf("[PASS] 2. Ascending profiles (115W < 148W < 182W < 192W) & empirical V/F caps verified.\n");
+    std::printf("[PASS] 2. Ascending profiles (140W < 169W < 184W < 192W) & empirical V/F caps verified.\n");
 
     // 3. V/F 127-Point Flattened Curve Generator Invariants
     {

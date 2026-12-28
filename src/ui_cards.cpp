@@ -121,7 +121,7 @@ void PaintPage0Overview(AppContext& app, HDC hdc, const RECT& rcClient) {
     const COLORREF pillBgs[4] = {
         RGB(224, 247, 238), RGB(224, 242, 254), RGB(219, 234, 254), RGB(237, 233, 254)
     };
-    const wchar_t* tags[4] = { L"低噪节能", L"清凉畅玩", L"日常主力", L"满血释放" };
+    const wchar_t* tags[4] = { L"静音日用", L"低温高帧", L"全能主力", L"满血释放" };
 
     const int gap = app.S(12);
     const int cardW = (availW - gap * 3) / 4;
@@ -483,7 +483,7 @@ void PaintPage4Diagnostics(AppContext& app, HDC hdc, const RECT& rcClient) {
     DrawMetricTile(hdc, app, cell(1, 1), L"机身实体模式切换键 (Q-Key)",
                    app.wmi.IsActive() ? L"异步事件接管中 (0% CPU)" : L"主板 EC 硬件自主处理",
                    RGB(37, 99, 235),
-                   app.wmi.IsActive() ? L"按键按 115W → 148W → 182W → 192W 循环并弹屏显"
+                   app.wmi.IsActive() ? L"按键按 140W → 169W → 184W → 192W 循环并弹屏显"
                                       : L"管理员模式下自动启用 WMI 零轮询四档循环屏显");
 }
 

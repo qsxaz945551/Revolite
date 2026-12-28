@@ -467,6 +467,10 @@ bool LightingController::ApplyLightbar(const EcController& ec, const LightingCon
     const uint8_t wake6[9] = { 0x00, 0x08, 0x06, 0x00, 0x01, 0x64, 0x00, 0x00, 0x00 };
     SendHidFeature9(hLb, wake6);
     Sleep(12);
+    // Reset ITE 8291 state machine before programming palette slots so static mode never flashes Slot 1 Red
+    const uint8_t stop1[9] = { 0x00, 0x08, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+    SendHidFeature9(hLb, stop1);
+    Sleep(12);
 
     constexpr uint8_t kBrightMap[5] = { 0, 8, 22, 36, 50 };
     constexpr uint8_t kSpeedMap[5]  = { 10, 7, 5, 3, 1 };
@@ -479,8 +483,9 @@ bool LightingController::ApplyLightbar(const EcController& ec, const LightingCon
     };
 
     uint8_t hwEffect = 0x03;
-    uint8_t colorIdx = 0x08;
+    uint8_t colorIdx = 0x00;
     uint8_t hwDir    = 0x00;
+    uint8_t hwSpeed  = speed;
 
     if (cfg.lbEffect == 0 || cfg.lbEffect == 1) {
         // 0 = Static Single Color (0x01), 1 = Breathing Single Color (0x02)
@@ -492,25 +497,36 @@ bool LightingController::ApplyLightbar(const EcController& ec, const LightingCon
                 0x00, 0x14, 0x00, slot, GetRValue(c), GetGValue(c), GetBValue(c), 0x00, 0x00
             };
             SendHidFeature9(hLb, pkt);
+            Sleep(8);
         }
+    } else if (cfg.lbEffect == 2) {
+        // 2 = Rainbow Wave (0x03): ITE 8291 fw 18.02 strictly requires ColorIndex = 0x00 and Direction = 0x01..0x04!
+        hwEffect = 0x03;
+        colorIdx = 0x00;
+        hwDir    = 0x01;
+    } else if (cfg.lbEffect == 3) {
+        // 3 = Rainbow Cycle (0x05): ITE 8291 fw 18.02 built-in HSV loop (Speed=0, ColorIndex=0, Dir=0)
+        hwEffect = 0x05;
+        hwSpeed  = 0x00;
+        colorIdx = 0x00;
+        hwDir    = 0x00;
     } else {
-        // 2=Wave(0x03), 3=RainbowCycle(0x05), 4=Flash(0x12), 5=Mix(0x13)
-        hwEffect = (cfg.lbEffect == 2) ? 0x03
-                 : (cfg.lbEffect == 3) ? 0x05
-                 : (cfg.lbEffect == 4) ? 0x12 : 0x13;
+        // 4 = Raindrop Sparkle Flash (0x0A, continuous keyless flash!), 5 = Colorful Mix (0x13)
+        hwEffect = (cfg.lbEffect == 4) ? 0x0A : 0x13;
         colorIdx = 0x08;
-        hwDir    = (hwEffect == 0x03 || hwEffect == 0x12) ? 0x01 : 0x00;
+        hwDir    = 0x00;
         for (uint8_t i = 0; i < 7; ++i) {
             const uint8_t pkt[9] = {
                 0x00, 0x14, 0x00, static_cast<uint8_t>(i + 1),
                 kSpectrum7[i][0], kSpectrum7[i][1], kSpectrum7[i][2], 0x00, 0x00
             };
             SendHidFeature9(hLb, pkt);
+            Sleep(8);
         }
     }
 
     Sleep(18);
-    const uint8_t effPkt[9] = { 0x00, 0x08, 0x02, hwEffect, speed, light, colorIdx, hwDir, 0x00 };
+    const uint8_t effPkt[9] = { 0x00, 0x08, 0x02, hwEffect, hwSpeed, light, colorIdx, hwDir, 0x00 };
     bool ok = SendHidFeature9(hLb, effPkt);
     CloseHandle(hLb);
     logMsg = ok ? L"前侧海岸线灯带设置已生效" : L"写入海岸线灯带 HID 失败";

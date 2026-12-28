@@ -1,48 +1,51 @@
-# RevoLite — 机械革命钛坦 Plus (GM7MG0M) 原生 C++20 极简硬件控制台
+# RevoLite v2.6 — 机械革命钛坦 Plus (GM7MG0M) 原生 C++20 极简硬件控制台
 
-专为 **机械革命 钛坦 Plus (`MECHREVO Taitan Series GM7MG0M` · `i7-10875H` + `RTX 3060 Laptop` · `ProjectID = 0x0F` · BIOS `N.1.09MRO06` · EC `1.18` · 兼容跨刷 `GM7MG0P` `94.06.17.00.2b` 130W VBIOS)** 深度定制的纯原生单文件 Win32 C++20 独立硬件控制台。
-
-无需安装百兆级原厂电竞控制台服务全家桶，不加载任何第三方未签名 Ring-0 驱动（100% 兼容 `ACE-Tray` 等内核级反作弊），单文件体积仅 `~405 KB`，隐藏至系统托盘时常驻内存 `~1.3 MB`、后台 CPU 占用严格 **`0.000%`**。
+专为 **机械革命 钛坦 Plus (`MECHREVO Taitan Series GM7MG0M` · `i7-10875H` + `RTX 3060 Laptop` · `ProjectID = 0x0F` · BIOS `N.1.09MRO06` · EC `1.18` · 兼容跨刷 `GM7MG0P` `94.06.17.00.2b` 130W VBIOS)** 深度定制的纯原生单文件 Win32 C++20 独立控制台，**彻底替代并无需安装原厂电竞控制台全家桶**。
 
 ---
 
-## 核心功能
+## 一、核心特性一览
 
-1. **四档实测功耗与硅片锁压预设（支持逐瓦/逐级自定义微调）**
-   - **1 · 静音办公 (`~115W`)**：CPU `35/35W (85°C墙)` + 关睿频(`2.3GHz`) / `EPP 80%` + GPU `80W` (`+0MHz @ 850mV`)
-   - **2 · 轻度娱乐 (`~148W`)**：CPU `44/48W (92°C墙)` + 开睿频 / 限频 `3900MHz` / `EPP 50%` + GPU `90+10W DB` (`+60MHz @ 925mV`)
-   - **3 · 均衡甜点 (`~182W`, 默认主力)**：CPU `48/52W (95°C墙)` + 开睿频 / 不限频 / `EPP 35%` + GPU `115+15W DB` (`+60MHz @ 950mV`)
+1. **四档实测黄金预设（按整机峰值功耗由低到高排列，内置硅片压测最优锁压）**：
+   - **1 · 静音轻娱 (`~140W`)**：静音风扇(`0xA0`) + CPU `40/45W (90°C墙)` + 开睿频 / 限频 `3800MHz` / `EPP 55%` + GPU `85+10W DB` (`+60MHz @ 875mV`)
+   - **2 · 能效竞技 (`~169W`)**：均衡风扇(`0x00`) + CPU `52/56W (95°C墙)` + 开睿频 / 不限频 / `EPP 35%` + GPU `103+10W DB` (`+60MHz @ 900mV`)
+   - **3 · 均衡甜点 (`~184W`, 默认主力)**：均衡风扇(`0x00`) + CPU `50/54W (95°C墙)` + 开睿频 / 不限频 / `EPP 35%` + GPU `115+15W DB` (`+60MHz @ 950mV`)
    - **4 · 狂暴满血 (`~192W`)**：CPU `58/62W (95°C墙)` + 狂暴风扇(`0x10`) / 开睿频 / 不限频 / `EPP 0%` + GPU `115+15W DB` (`+60MHz @ 950mV`)
-2. **NVIDIA 显卡 127 点 V/F 电压曲线水平削平锁压 + Dynamic Boost 联动**
-   - 直调系统 `nvapi64.dll` 私有 `ClockBoostTable` 接口，按设定核心频率偏移抬升并严格削平最高电压上限（`750–1075 mV`），配合 `EC 0x0743–0x0746` 实现 `80–130W` 动态/固定功率分配。
-3. **Windows 处理器电源策略 (`powrprof.dll`) & UEFI 固件降压守护 (`UniWillVariable`)**
-   - 随档位同步切换处理器最高频率、睿频开关与 Speed Shift 能效偏向 (`EPP %`)。
-   - 支持 BIOS PEI 阶段硬件核心负压（限幅 `-100 ~ 0 mV`）读写与状态核验，管理员启动自动守护 `ApExistFlag = 1` 与 `MemOcSwitch = 1`，物理隔离不触碰 BIOS `SaSetup` 内存时序与 `CpuSetup` Loadline。
-4. **单区全彩 RGB 键盘背光 + 前侧海岸线灯带 (`ITE 048D:6008`) 原生直控**
-   - 支持独立灯效、任意选色、同方白平衡校正、彻底断光消除残留白光及离电自动关灯省电。
-5. **内屏 `165Hz ↔ 40Hz` 快捷切换 + `BOE0977` 出厂硬件校色内嵌管理**
-   - 一键切换刷新率并支持拔电自动降 `40Hz` 省电；内嵌本机原厂 `BOE0977_B025AA40B0CB.icm` 校色曲线，重装系统永不丢失。
-6. **八宫格硬件真值监控 + 偏离标红告警 + 免 UAC 弹窗开机自启**
-   - 基于 `APERF/MPERF` 直读真实频率、RAPL 功耗、显卡实时电压/限频原因与电池电压；支持注册 `/SC ONLOGON /RL HIGHEST` 高权限静默托盘自启与机身实体模式切换键（Q-Key）异步屏显。
+2. **始终生效的显卡 127 点最高电压削平锁压 + Dynamic Boost 115W 实时联动**：
+   - 直调 `nvapi64.dll` 私有 `ClockBoostTable` 自动抬升并水平削平指定最高电压（`750–1075 mV`），消除全局偏移双重叠加。
+   - 勾选 `Dynamic Boost` 时基础目标瓦数自动锁定上限 `115W`，取消勾选自动放开至 `130W`。
+3. **Windows 处理器电源策略 (`powrprof.dll`) & UEFI 固件降压守护 (`UniWillVariable`)**：
+   - 随档位同步切换最高频率上限、睿频模式与 Speed Shift `EPP %`。
+   - 直读并守护 UEFI `UniWillVariable`（自动保持 `ApExistFlag=1` 与 `MemOcSwitch=1`，硬件隔离不触碰 BIOS `SaSetup` 内存时序与 `CpuSetup` Loadline）。
+4. **单区全彩 RGB 键盘 (`EC 0x078C/0x0769–6B`) + 前侧海岸线灯带 (`ITE 048D:6008` USB HID) 原生直控**：
+   - 支持独立灯效、色盘选色、同方纯白白平衡校正、彻底断光消白光及离电自动灭灯省电。
+5. **内屏 `165Hz ↔ 40Hz` 快捷切换 + `BOE0977` 出厂校色内嵌开关 + 免弹窗开机自启**：
+   - 编译期内嵌本机专属 `BOE0977_B025AA40B0CB.icm` 出厂校色档，永不丢失。
+   - 管理员下勾选自启注册 `/SC ONLOGON /RL HIGHEST` 免 UAC 弹窗任务（支持离电开机、探索器晚启动自动补挂托盘图标与双目录防误改保护）；隐藏至托盘时自动卸载遥测库，静置 CPU **`0.000%`**。
 
 ---
 
-## 仓库目录结构
+## 二、项目依赖与换盘/重装系统使用指南
 
-- [`RevoLite/`](./RevoLite) — 主程序、C++20 源码、随附官方签名驱动与自动化测试套件
-  - [`RevoLite/RevoLite.exe`](./RevoLite/RevoLite.exe) — 静态编译单文件可执行程序 (`v2.5`)
-  - [`RevoLite/drivers/UWACPIDriver/`](./RevoLite/drivers/UWACPIDriver) — 原厂微软 WHQL 数字签名 `UWACPIDriver.sys` 内核驱动与一键安装脚本
-  - [`RevoLite/src/`](./RevoLite/src) — 纯 Win32 + GDI+ 原生 C++20 源码与内嵌 `.icm` 校色资源
-  - [`RevoLite/tests/`](./RevoLite/tests) — C++20 安全不变量单元测试与多显示器高分屏 UI 自测脚本
-  - [`RevoLite/tools/ram-tuning/`](./RevoLite/tools/ram-tuning) — 配合官方 Intel XTU SDK 一键恢复 `DDR4-3200 CL18` 内存时序的辅助脚本
-- [`GM7MG0M-Official-Protocol-and-Safe-Design.md`](./GM7MG0M-Official-Protocol-and-Safe-Design.md) — `GM7MG0M` 主板 EC 寄存器、NVAPI 与 UEFI 固件协议逆向真值表文档
+`RevoLite.exe` 采用 `-static` 全静态链接编译，**零第三方运行库依赖**，仅使用 Windows 原生系统 DLL、NVIDIA 官方显卡驱动自带的 `nvapi64.dll` / `nvml.dll`，以及仓库内已随附的原厂微软签名 ACPI 驱动：
+
+| 依赖项 | 位置 / 来源 | 说明 |
+|---|---|---|
+| **`UWACPIDriver.sys` (`.inf`/`.cat`)** | [`drivers/UWACPIDriver/`](./drivers/UWACPIDriver) | 原厂微软 WHQL 签名 EC 通信驱动（`\\.\ACPIDriver`），100% 兼容 `ACE-Tray` 等内核反作弊 |
+| **`BOE0977_B025AA40B0CB.icm`** | [`src/`](./src)（已内嵌进 `RevoLite.exe`） | 笔记本内屏出厂硬件校色文件，单 `.exe` 即可自动释放启用 |
+| **`nvapi64.dll` / `nvml.dll`** | NVIDIA 官方显卡驱动自带 | 安装标准 GeForce 驱动即自动就绪 |
+| **内存 3200 CL18 恢复脚本（可选）** | [`tools/ram-tuning/`](./tools/ram-tuning) | 若更换主板电池重置了 BIOS，可临时配合官方 XTU 6.5.2.40 一键恢复 `DDR4-3200 CL18` 小参 |
+| **底层硬件协议文档** | [`docs/GM7MG0M-Official-Protocol-and-Safe-Design.md`](./docs/GM7MG0M-Official-Protocol-and-Safe-Design.md) | 主板 EC 寄存器、NVAPI 与 UEFI 固件变量逆向真值表 |
+
+### 换新硬盘 / 全新重装 Windows 后三步启用：
+1. 安装标准 NVIDIA 显卡驱动；
+2. 双击运行 [`drivers/UWACPIDriver/Install-UWACPIDriver.bat`](./drivers/UWACPIDriver/Install-UWACPIDriver.bat)（或直接以管理员身份打开 `RevoLite.exe`，程序检测到驱动未安装时会自动调用 `drivers/UWACPIDriver` 完成安装）；
+3. 将 `RevoLite.exe`（可连同 `RevoLite.ini`）放到目标目录（如 `C:\Program Files\OEM\RevoLite`），打开后在「5. 屏幕与策略」勾选开机自动静默启动即可。
 
 ---
 
-## 快速上手（换新硬盘 / 全新重装 Windows）
+## 三、从源码编译与自动化自测
 
-1. 安装标准 NVIDIA GeForce 官方显卡驱动；
-2. 运行 [`RevoLite/drivers/UWACPIDriver/Install-UWACPIDriver.bat`](./RevoLite/drivers/UWACPIDriver/Install-UWACPIDriver.bat) 安装微软签名 EC 驱动（或直接以管理员身份打开 `RevoLite.exe`，程序检测到缺少驱动时会自动调用 `drivers/UWACPIDriver` 完成安装）；
-3. 将 `RevoLite` 文件夹（或仅 `RevoLite.exe` + `RevoLite.ini`）放置到常用目录（如 `C:\Program Files\OEM\RevoLite`），打开后在 **「5. 屏幕与策略」** 页勾选 **「登录 Windows 时自动静默启动到系统托盘」** 即可。
-
-详细编译与自测说明请参阅 [`RevoLite/README.md`](./RevoLite/README.md)。
+- **编译工具链**：[w64devkit](https://github.com/skeeto/w64devkit)（x64 MinGW-w64 GCC 13+，支持 C++20，`g++.exe` 与 `windres.exe` 加入 `PATH` 或设置环境变量 `W64DEVKIT_BIN`）。
+- **一键编译**：运行 [`build.bat`](./build.bat) 生成单文件 [`RevoLite.exe`](./RevoLite.exe)。
+- **回归自测**：运行 [`tests/run-all-tests.bat`](./tests/run-all-tests.bat)（需 Python 3 + `Pillow`），执行 6 项 C++20 安全不变量单测与多显示器 DPI 5 页几何/交互校验。

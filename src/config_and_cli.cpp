@@ -34,8 +34,8 @@ AppPaths ResolveAppPaths() {
 
 const wchar_t* CanonicalProfileName(int index) noexcept {
     switch (std::clamp(index, 0, 3)) {
-    case 0:  return L"1 · 静音办公";
-    case 1:  return L"2 · 轻度娱乐";
+    case 0:  return L"1 · 静音轻娱";
+    case 1:  return L"2 · 能效竞技";
     case 2:  return L"3 · 均衡甜点";
     default: return L"4 · 狂暴满血";
     }
@@ -44,28 +44,28 @@ const wchar_t* CanonicalProfileName(int index) noexcept {
 PowerProfile MakeFactoryProfile(int index) {
     switch (index) {
     case 0:
-        // [0] ~115W Silent Office: 35/35W, TCC=15(85C), Boost=Disabled(2.3GHz), EPP=80%, GPU 80W, +0MHz @ 850mV, Mem 0
+        // [0] ~140W Silent Daily & Light Gaming (merged Tier 1+2): 0xA0 Fan, 40/45W, TCC=10(90C), Boost=On(3.8GHz), EPP=55%, GPU 85+10W DB, +60MHz @ 875mV
         return {
             CanonicalProfileName(0), ChassisMode::Office, false,
-            35, 35, 120, true, 15,
-            0, 0, 80,
-            false, 80, false, 15,
-            0, 850, 0, 87
+            40, 45, 135, true, 10,
+            3800, 2, 55,
+            true, 85, true, 10,
+            60, 875, 0, 85
         };
     case 1:
-        // [1] ~148W Light Entertainment: 44/48W, TCC=8(92C), Boost=On(2), MaxFreq=3900MHz, EPP=50%, GPU 90+10W, +60MHz @ 925mV, Mem 0
+        // [1] ~169W Cool Esports (based on Tier 3): 52/56W, TCC=5(95C), Boost=On, Unlimited, EPP=35%, GPU 103+10W DB (113W), +60MHz @ 900mV
         return {
             CanonicalProfileName(1), ChassisMode::Balanced, false,
-            44, 48, 140, true, 8,
-            3900, 2, 50,
-            true, 90, true, 10,
-            60, 925, 0, 85
+            52, 56, 165, true, 5,
+            0, 2, 35,
+            true, 103, true, 10,
+            60, 900, 0, 87
         };
     case 2:
-        // [2] ~182W Sweet-Spot: 48/52W, TCC=5(95C), Boost=On(2), Unlimited, EPP=35%, GPU 115+15W DB, +60MHz @ 950mV, Mem 0
+        // [2] ~184W Sweet-Spot: 50/54W, TCC=5(95C), Boost=On(2), Unlimited, EPP=35%, GPU 115+15W DB (130W), +60MHz @ 950mV, Mem 0
         return {
             CanonicalProfileName(2), ChassisMode::Balanced, false,
-            48, 52, 165, true, 5,
+            50, 54, 165, true, 5,
             0, 2, 35,
             true, 115, true, 15,
             60, 950, 0, 87
@@ -141,6 +141,18 @@ void LoadSettings(const std::wstring& ini, AppSettings& cfg) {
         cfg.closeToTray        = GetPrivateProfileIntW(L"General", L"CloseToTray", 1, ini.c_str()) != 0;
         cfg.autoLowRefreshOnDc = GetPrivateProfileIntW(L"General", L"AutoLowRefreshOnDc", 1, ini.c_str()) != 0;
         cfg.activeProfile      = std::clamp<int>(GetPrivateProfileIntW(L"General", L"ActiveProfile", 2, ini.c_str()), 0, 3);
+        auto& lt = cfg.lighting;
+        lt.kbEnabled           = GetPrivateProfileIntW(L"Lighting", L"KbEn", 1, ini.c_str()) != 0;
+        lt.kbEffect            = GetPrivateProfileIntW(L"Lighting", L"KbEff", 0, ini.c_str());
+        lt.kbBrightness        = GetPrivateProfileIntW(L"Lighting", L"KbBright", 3, ini.c_str());
+        lt.kbColor             = static_cast<uint32_t>(GetPrivateProfileIntW(L"Lighting", L"KbColor", static_cast<int>(lt.kbColor), ini.c_str()));
+        lt.lbEnabled           = GetPrivateProfileIntW(L"Lighting", L"LbEn", 1, ini.c_str()) != 0;
+        lt.lbEffect            = GetPrivateProfileIntW(L"Lighting", L"LbEff", 2, ini.c_str());
+        lt.lbBrightness        = GetPrivateProfileIntW(L"Lighting", L"LbBright", 3, ini.c_str());
+        lt.lbSpeed             = GetPrivateProfileIntW(L"Lighting", L"LbSpeed", 2, ini.c_str());
+        lt.lbColor             = static_cast<uint32_t>(GetPrivateProfileIntW(L"Lighting", L"LbColor", static_cast<int>(lt.lbColor), ini.c_str()));
+        lt.autoOffOnDc         = GetPrivateProfileIntW(L"Lighting", L"AutoOffDc", 1, ini.c_str()) != 0;
+        lt.Sanitize();
         DeleteFileW(ini.c_str());
         SaveSettings(ini, cfg);
         return;
@@ -336,7 +348,7 @@ std::wstring BuildFullStatusReport(const EcController& ec,
                                                                    : L"Balanced/Gaming (0x00)";
     wchar_t buf[2560];
     swprintf(buf, 2560,
-        L"=== RevoLite v2.5.0 Read-Only Hardware Diagnostic Report ===\r\n"
+        L"=== RevoLite v2.6.0 Read-Only Hardware Diagnostic Report ===\r\n"
         L"[Identity]\r\n"
         L"  Verified         : %ls\r\n"
         L"  Board / BIOS     : %ls / %ls\r\n"

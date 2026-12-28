@@ -368,14 +368,17 @@ def main():
     # Verify PL1 <= PL2 bidirectional live coupling!
     he_pl1 = user32.GetDlgItem(hpage1, 142)
     he_pl2 = user32.GetDlgItem(hpage1, 144)
-    for _ in range(6): # 48 -> 54 (pushes PL2 from 52 -> 54!)
+    p1_init = read_edit_int(he_pl1)
+    for _ in range(6): # e.g. 50 -> 56 (pushes PL2 from 54 -> 56!)
         user32.SendMessageW(he_pl1, 0x0100, 0x26, 0); user32.SendMessageW(he_pl1, 0x0101, 0x26, 0)
     time.sleep(0.08)
-    assert read_edit_int(he_pl1) == 54 and read_edit_int(he_pl2) == 54, f"PL1>PL2 push failed: {read_edit_int(he_pl1)} vs {read_edit_int(he_pl2)}"
-    for _ in range(8): # PL2 54 -> 46 (pulls PL1 down to 46!)
+    exp_pushed = p1_init + 6
+    assert read_edit_int(he_pl1) == exp_pushed and read_edit_int(he_pl2) == exp_pushed, f"PL1>PL2 push failed: {read_edit_int(he_pl1)} vs {read_edit_int(he_pl2)}"
+    for _ in range(8): # e.g. PL2 56 -> 48 (pulls PL1 down to 48!)
         user32.SendMessageW(he_pl2, 0x0100, 0x28, 0); user32.SendMessageW(he_pl2, 0x0101, 0x28, 0)
     time.sleep(0.08)
-    assert read_edit_int(he_pl1) == 46 and read_edit_int(he_pl2) == 46, f"PL2<PL1 pull failed: {read_edit_int(he_pl1)} vs {read_edit_int(he_pl2)}"
+    exp_pulled = exp_pushed - 8
+    assert read_edit_int(he_pl1) == exp_pulled and read_edit_int(he_pl2) == exp_pulled, f"PL2<PL1 pull failed: {read_edit_int(he_pl1)} vs {read_edit_int(he_pl2)}"
     print("  [Spin & PL1<=PL2 Check] Verified exact steps and live PL1<=PL2 bidirectional coupling.")
 
     # 3c. Verify Tab 4 (Page 4) 165Hz <-> 40Hz AND Factory Color On <-> Off live button primary highlight sync!

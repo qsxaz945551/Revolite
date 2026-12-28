@@ -333,7 +333,7 @@ bool ManageTrayIcon(AppContext& app, bool add) {
     nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     nid.uCallbackMessage = kWmTrayIcon;
     nid.hIcon  = LoadIconW(nullptr, IDI_SHIELD);
-    wcscpy_s(nid.szTip, L"RevoLite v2.5 - GM7MG0M 极简硬件控制台");
+    wcscpy_s(nid.szTip, L"RevoLite v2.6 - GM7MG0M 极简硬件控制台");
 
     BOOL ok = FALSE;
     if (app.trayIconAdded) {
@@ -1080,7 +1080,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow) {
     RECT wr = { 0, 0, app.S(kBaseClientW), app.S(kBaseClientH) };
     AdjustWindowRectEx(&wr, wndStyle, FALSE, 0);
     app.hwnd = CreateWindowExW(0, L"RevoLiteMainWnd",
-                               L"RevoLite v2.5 · 机械革命 GM7MG0M 专属原生极简控制台",
+                               L"RevoLite v2.6 · 机械革命 GM7MG0M 专属原生极简控制台",
                                wndStyle,
                                CW_USEDEFAULT, CW_USEDEFAULT, wr.right - wr.left, wr.bottom - wr.top,
                                nullptr, nullptr, hInst, nullptr);

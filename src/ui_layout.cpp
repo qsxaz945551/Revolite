@@ -500,7 +500,7 @@ void BuildTabbedGuiControls(AppContext& app, WNDPROC pageProc) {
     };
 
     // 1. Top Header Bar
-    app.lblTitle   = mkCtrl(app.hwnd, L"STATIC", L"RevoLite v2.5  ·  机械革命 GM7MG0M 原生极简控制台",
+    app.lblTitle   = mkCtrl(app.hwnd, L"STATIC", L"RevoLite v2.6  ·  机械革命 GM7MG0M 原生极简控制台",
                             SS_LEFTNOWORDWRAP, 18, 12, 680, 28, 0, FontRole::Title, false, false, true);
     app.btnElevate  = mkCtrl(app.hwnd, L"BUTTON", L"管理员重开", BS_PUSHBUTTON, 868, 10, 136, 34, kBtnElevate, FontRole::Regular, false, true, true);
     EnableWindow(app.btnElevate, NvramController::IsProcessElevated() ? FALSE : TRUE);
